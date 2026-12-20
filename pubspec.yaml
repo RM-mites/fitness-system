@@ -35,6 +35,11 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.18.4
+  google_generative_ai: ^0.4.7
+  image_picker: ^1.2.4
+  flutter_dotenv: ^6.0.2
+  http: ^1.7.0
+
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +65,7 @@ flutter:
 
   assets:
     - assets/images/
+    - .env
 
   # To add assets to your application, add an assets section, like this:
   # assets:
