@@ -18,6 +18,7 @@ class _AiNutritionHubState extends State<AiNutritionHub> {
   List<Map<String, dynamic>> _foods = [];
   List<Map<String, dynamic>> _todayMeals = [];
   bool _isLoading = true;
+  bool _isLoadingMeals = false;
 
   @override
   void initState() {
@@ -673,15 +674,30 @@ class _AiNutritionHubState extends State<AiNutritionHub> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             TextButton.icon(
-                              onPressed: () async {
-                                await _loadTodayMeals();
-                                _openTodayHistoryModal();
-                              },
-                              icon: const Icon(
-                                Icons.history,
-                                color: Colors.white70,
-                                size: 18,
-                              ),
+                              onPressed: _isLoadingMeals
+                                  ? null
+                                  : () async {
+                                      setState(() => _isLoadingMeals = true);
+                                      await _loadTodayMeals();
+                                      if (mounted) {
+                                        setState(() => _isLoadingMeals = false);
+                                        _openTodayHistoryModal();
+                                      }
+                                    },
+                              icon: _isLoadingMeals
+                                  ? const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white70,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.history,
+                                      color: Colors.white70,
+                                      size: 18,
+                                    ),
                               label: Text(
                                 'History (${_todayMeals.length})',
                                 style: const TextStyle(
@@ -714,7 +730,7 @@ class _AiNutritionHubState extends State<AiNutritionHub> {
                             : _foods.isEmpty
                             ? const Center(
                                 child: Text(
-                                  'No foods found. Run the seed SQL in Supabase!',
+                                  'No foods found matching your search.',
                                   style: TextStyle(color: Colors.white54),
                                 ),
                               )
