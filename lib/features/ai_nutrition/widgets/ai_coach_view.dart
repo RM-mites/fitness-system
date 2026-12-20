@@ -19,6 +19,7 @@ class _AiCoachViewState extends State<AiCoachView> {
   List<Map<String, dynamic>> _messages = [];
   bool _isLoading = true;
   bool _isSending = false;
+  bool _isLoadingHistory = false;
 
   @override
   void initState() {
@@ -280,129 +281,145 @@ class _AiCoachViewState extends State<AiCoachView> {
   }
 
   Future<void> _openChatHistoryModal() async {
-    final conversations = await _aiService.fetchConversations();
-    if (!mounted) return;
+    if (_isLoadingHistory) return;
+    setState(() => _isLoadingHistory = true);
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF1E1E30),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Past Conversations',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _startNewChat();
-                    },
-                    icon: const Icon(
-                      Icons.add,
-                      color: Color(0xFF7B61FF),
-                      size: 18,
-                    ),
-                    label: const Text(
-                      'New Chat',
+    try {
+      final conversations = await _aiService.fetchConversations();
+      if (!mounted) return;
+      setState(() => _isLoadingHistory = false);
+
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: const Color(0xFF1E1E30),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (ctx) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Past Conversations',
                       style: TextStyle(
-                        color: Color(0xFF7B61FF),
+                        color: Colors.white,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (conversations.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    'No past chats yet.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54),
-                  ),
-                )
-              else
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(ctx).size.height * 0.45,
-                  ),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: conversations.length,
-                    itemBuilder: (context, index) {
-                      final conv = conversations[index];
-                      final isCurrent = conv['id'] == _conversationId;
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 8,
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _startNewChat();
+                      },
+                      icon: const Icon(
+                        Icons.add,
+                        color: Color(0xFF7B61FF),
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'New Chat',
+                        style: TextStyle(
+                          color: Color(0xFF7B61FF),
+                          fontWeight: FontWeight.bold,
                         ),
-                        leading: Icon(
-                          Icons.chat_bubble_outline,
-                          color: isCurrent
-                              ? const Color(0xFF7B61FF)
-                              : Colors.white54,
-                        ),
-                        title: Text(
-                          conv['title'] ?? 'Chat',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (conversations.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      'No past chats yet.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white54),
+                    ),
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(ctx).size.height * 0.45,
+                    ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: conversations.length,
+                      itemBuilder: (context, index) {
+                        final conv = conversations[index];
+                        final isCurrent = conv['id'] == _conversationId;
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                          ),
+                          leading: Icon(
+                            Icons.chat_bubble_outline,
                             color: isCurrent
                                 ? const Color(0xFF7B61FF)
-                                : Colors.white,
-                            fontWeight: isCurrent
-                                ? FontWeight.bold
-                                : FontWeight.normal,
+                                : Colors.white54,
                           ),
-                        ),
-                        trailing: isCurrent
-                            ? const Text(
-                                'Active',
-                                style: TextStyle(
-                                  color: Colors.white38,
-                                  fontSize: 12,
-                                ),
-                              )
-                            : null,
-                        onTap: () async {
-                          Navigator.pop(ctx);
-                          setState(() => _isLoading = true);
-                          final msgs = await _aiService.fetchMessages(
-                            conv['id'],
-                          );
-                          if (mounted) {
-                            setState(() {
-                              _conversationId = conv['id'];
-                              _messages = msgs;
-                              _isLoading = false;
-                            });
-                          }
-                        },
-                      );
-                    },
+                          title: Text(
+                            conv['title'] ?? 'Chat',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: isCurrent
+                                  ? const Color(0xFF7B61FF)
+                                  : Colors.white,
+                              fontWeight: isCurrent
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          trailing: isCurrent
+                              ? const Text(
+                                  'Active',
+                                  style: TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 12,
+                                  ),
+                                )
+                              : null,
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            setState(() => _isLoading = true);
+                            final msgs = await _aiService.fetchMessages(
+                              conv['id'],
+                            );
+                            if (mounted) {
+                              setState(() {
+                                _conversationId = conv['id'];
+                                _messages = msgs;
+                                _isLoading = false;
+                              });
+                            }
+                          },
+                        );
+                      },
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
+          );
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoadingHistory = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error loading chats: $e'),
+            backgroundColor: Colors.redAccent,
           ),
         );
-      },
-    );
+      }
+    }
   }
 
   Widget _promptChip(String label) {

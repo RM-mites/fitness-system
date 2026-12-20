@@ -145,11 +145,67 @@ class AiCoachService {
     return List<Map<String, dynamic>>.from(res);
   }
 
-  // Send text message to Gemini, auto-title new chats, & save to Supabase
+  // Fetch user's fitness goal & today's logged calories/macros
+  Future<String> _buildUserContext() async {
+    final userId = _supabase.auth.currentUser!.id;
+    final now = DateTime.now();
+    final startOfDay = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).toUtc().toIso8601String();
+
+    String goalText = 'No daily calorie goal set yet (do NOT invent a goal).';
+    try {
+      final goalList = await _supabase
+          .from('fitness_goals')
+          .select()
+          .eq('user_id', userId)
+          .limit(1);
+
+      if (goalList.isNotEmpty) {
+        goalText = 'User Goal Record: ${goalList.first}';
+      }
+    } catch (_) {}
+
+    try {
+      final mealsRes = await _supabase
+          .from('meal_logs')
+          .select()
+          .eq('user_id', userId)
+          .gte('created_at', startOfDay);
+
+      double eatenCal = 0, eatenPro = 0, eatenCarbs = 0, eatenFats = 0;
+      final foodNames = <String>[];
+
+      for (final m in mealsRes) {
+        eatenCal += (m['calories'] as num?)?.toDouble() ?? 0;
+        eatenPro += (m['protein'] as num?)?.toDouble() ?? 0;
+        eatenCarbs += (m['carbs'] as num?)?.toDouble() ?? 0;
+        eatenFats += (m['fats'] as num?)?.toDouble() ?? 0;
+        if (m['food_name_snapshot'] != null) {
+          foodNames.add(m['food_name_snapshot'].toString());
+        }
+      }
+
+      final foodsList = foodNames.isEmpty
+          ? 'None logged yet today'
+          : foodNames.join(', ');
+
+      return 'LIVE APP DATABASE STATS FOR THIS USER:\n'
+          '- $goalText\n'
+          '- Meals logged today: $foodsList\n'
+          '- Total consumed today: ${eatenCal.toStringAsFixed(0)} kcal '
+          '(${eatenPro.toStringAsFixed(0)}g protein, ${eatenCarbs.toStringAsFixed(0)}g carbs, ${eatenFats.toStringAsFixed(0)}g fats).';
+    } catch (e) {
+      return 'DATABASE QUERY ERROR: $e';
+    }
+  }
+
+  // Send text message to Gemini with live user nutrition context & auto-titling
   Future<String> sendMessage(String conversationId, String text) async {
-    // Auto-rename conversation on the first message if it still has a default title
     final conv = await _supabase
-        .from(SupabaseConstants.aiConversations)
+        .from('ai_conversations')
         .select('title')
         .eq('id', conversationId)
         .single();
@@ -159,24 +215,36 @@ class AiCoachService {
       await updateConversationTitle(conversationId, text);
     }
 
-    await _supabase.from(SupabaseConstants.aiMessages).insert({
+    await _supabase.from('ai_messages').insert({
       'conversation_id': conversationId,
       'sender': 'user',
       'message_content': text,
     });
 
+    final userContext = await _buildUserContext();
+
+    // Inject the live database stats directly into the prompt so Gemini ALWAYS reads them
+    final enrichedPrompt =
+        '''
+$userContext
+
+User Question: $text
+''';
+
     final reply = await _callGemini(
       parts: [
-        {'text': text},
+        {'text': enrichedPrompt},
       ],
       systemInstruction:
-          'You are a friendly, practical fitness and nutrition coach for Filipino users. '
-          'Keep answers concise, encouraging, and tailored to common Filipino foods and workouts. '
-          'Use plain text only—do not use markdown formatting like **bold**, *italics*, or # headings. '
-          'Use simple dashes (-) or bullet symbols (•) for lists.',
+          'You are an integrated AI Fitness & Nutrition Coach inside the user\'s tracking app. '
+          'You HAVE direct access to their live food log and calorie totals shown under LIVE APP DATABASE STATS FOR THIS USER. '
+          'Never say you cannot see their food log—use the exact numbers provided in LIVE APP DATABASE STATS. '
+          'Keep answers concise, encouraging, and tailored to Filipino foods and workouts. '
+          'Use plain text only—do not use markdown formatting like **bold**, *italics*, or # headings.'
+          'Strictly report ONLY the exact numbers in LIVE APP DATABASE STATS—never guess or invent calories or goals. ',
     );
 
-    await _supabase.from(SupabaseConstants.aiMessages).insert({
+    await _supabase.from('ai_messages').insert({
       'conversation_id': conversationId,
       'sender': 'ai',
       'message_content': reply,
