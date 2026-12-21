@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
 import 'login_screen.dart';
 import 'signup_screen.dart';
 
@@ -8,32 +9,31 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF141422),
+      backgroundColor: palette.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Local Background Photo
           Image.asset(
-            'assets/images/welcome_bg.jpg', // Change to .png if your file is a PNG
+            'assets/images/welcome_bg.jpg',
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
-                Container(color: const Color(0xFF1C1C2E)),
+            errorBuilder: (_, _, _) => Container(color: palette.surface),
           ),
-
-          // 2. Dark Gradient Overlay for Readable Text
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.black26, Color(0xCC141422), Color(0xFF141422)],
-                stops: [0.0, 0.55, 0.85],
+                colors: [
+                  Colors.black26,
+                  palette.background.withValues(alpha: 0.8),
+                  palette.background,
+                ],
+                stops: const [0.0, 0.55, 0.85],
               ),
             ),
           ),
-
-          // 3. Content & Buttons
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -43,30 +43,30 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'DRECK', // Replace with your final app name
+                  Text(
+                    'DRECK',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(0xFF7B61FF),
+                      color: AppColors.secondary,
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 3,
                     ),
                   ),
                   const Spacer(),
-                  const Text(
+                  Text(
                     'Your Fitness\nJourney Starts Here',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: palette.text,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       height: 1.2,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Track workouts, scan meals with AI, and stay consistent every day.',
-                    style: TextStyle(color: Colors.white70, fontSize: 15),
+                    style: TextStyle(color: palette.muted, fontSize: 15),
                   ),
                   const SizedBox(height: 32),
                   ElevatedButton(
@@ -77,8 +77,8 @@ class WelcomeScreen extends StatelessWidget {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6C63FF),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
@@ -96,9 +96,9 @@ class WelcomeScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Already have an account? ',
-                        style: TextStyle(color: Colors.white70),
+                        style: TextStyle(color: palette.muted),
                       ),
                       GestureDetector(
                         onTap: () {
@@ -109,10 +109,10 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                           );
                         },
-                        child: const Text(
+                        child: Text(
                           'Log In',
                           style: TextStyle(
-                            color: Color(0xFF7B61FF),
+                            color: AppColors.secondary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

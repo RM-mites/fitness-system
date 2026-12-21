@@ -238,6 +238,9 @@ class _WorkoutHubScreenState extends State<WorkoutHubScreen> {
                           return ListView.builder(
                             controller: controller,
                             primary: false,
+                            padding: EdgeInsets.only(
+                              bottom: 96 + MediaQuery.of(context).padding.bottom,
+                            ),
                             itemCount: _plans.length,
                             itemBuilder: (context, index) {
                           final plan = _plans[index];
