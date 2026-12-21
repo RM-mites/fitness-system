@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/exercises/screens/exercise_library_screen.dart';
 
+import '../../features/ai_nutrition/screens/ai_nutrition_hub.dart';
+
 class MainNavScreen extends StatefulWidget {
   const MainNavScreen({super.key});
 
@@ -14,7 +16,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
 
   final List<Widget> _screens = const [
     _PlaceholderTab(title: 'Dashboard (Dreck)'),
-    _PlaceholderTab(title: 'AI Coach & Food (Jodi)'),
+    AiNutritionHub(),
     _PlaceholderTab(title: 'Workout Hub (Renz)'),
     ExerciseLibraryScreen(),
   ];
