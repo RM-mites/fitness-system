@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/animated_bg_slideshow.dart';
 import 'login_screen.dart';
 import 'signup_screen.dart';
 
@@ -15,30 +16,20 @@ class WelcomeScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/welcome_bg.jpg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Container(color: palette.surface),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black26,
-                  palette.background.withValues(alpha: 0.8),
-                  palette.background,
-                ],
-                stops: const [0.0, 0.55, 0.85],
-              ),
-            ),
+          const AnimatedBgSlideshow(
+            imagePaths: [
+              'assets/images/welcome_bg.jpg',
+              'assets/images/bg1.png',
+              'assets/images/bg2.png',
+              'assets/images/bg3.png',
+              'assets/images/bg4.png',
+            ],
           ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 24.0,
-                vertical: 32.0,
+                vertical: 20.0,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
