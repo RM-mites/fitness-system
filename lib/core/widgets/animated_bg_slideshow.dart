@@ -62,7 +62,7 @@ class _AnimatedBgSlideshowState extends State<AnimatedBgSlideshow> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withValues(alpha: 0.45),
+                Colors.black.withValues(alpha: 0.8),
                 const Color(0xFF141422).withValues(alpha: 0.92),
               ],
             ),

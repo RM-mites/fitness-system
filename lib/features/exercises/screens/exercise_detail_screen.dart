@@ -7,6 +7,7 @@ import '../exercise_styles.dart';
 import '../models/exercise.dart';
 import '../services/exercise_service.dart';
 import '../widgets/exercise_card.dart';
+import '../widgets/suggested_starting_weight_guide.dart';
 
 class ExerciseDetailScreen extends StatefulWidget {
   final Exercise exercise;
@@ -439,6 +440,14 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                   ),
                 ),
               ),
+
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: SuggestedStartingWeightGuide(
+                exercise: _exercise,
+                difficulty: _level,
+              ),
+            ),
 
             if (v != null) ..._variationSections(v) else ..._legacySections(),
 

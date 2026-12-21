@@ -27,6 +27,18 @@ class ExerciseService {
     return data.map<Exercise>((row) => Exercise.fromMap(row)).toList();
   }
 
+  Future<List<Exercise>> fetchExercisesByIds(Iterable<String> ids) async {
+    final exerciseIds = ids.toSet().toList();
+    if (exerciseIds.isEmpty) return [];
+
+    final data = await _client
+        .from(SupabaseConstants.exercises)
+        .select(_exerciseSelect)
+        .inFilter('id', exerciseIds)
+        .order('exercise_name');
+    return data.map<Exercise>((row) => Exercise.fromMap(row)).toList();
+  }
+
   Future<List<MuscleGroup>> fetchMuscleGroups() async {
     final data = await _client
         .from(SupabaseConstants.muscleGroups)

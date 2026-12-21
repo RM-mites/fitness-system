@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../widgets/app_scrollbar.dart';
 
@@ -98,13 +98,26 @@ class WorkoutSummaryScreen extends StatelessWidget {
     final durationSeconds = (session['durationSeconds'] as int?) ?? 0;
     final planName = (session['planName'] ?? 'Workout').toString();
     final status = (session['status'] ?? 'completed').toString();
+    final statusLabel = switch (status) {
+      'expired' => 'Status: Auto-saved (expired)',
+      'in_progress' => 'Status: In progress',
+      _ => 'Status: Completed',
+    };
     final startedAt = session['startedAt'] ?? session['date'];
     final endedAt = session['endedAt'] ?? session['date'];
-    final completedSets = (session['completedSets'] as num?)?.toInt() ?? _totalSets(exercises);
-    final totalReps = (session['totalReps'] as num?)?.toInt() ?? _totalReps(exercises);
+    final completedSets =
+        (session['completedSets'] as num?)?.toInt() ?? _totalSets(exercises);
+    final totalReps =
+        (session['totalReps'] as num?)?.toInt() ?? _totalReps(exercises);
     final volume = <String, double>{
-      'kg': (session['volumeKg'] as num?)?.toDouble() ?? _volumeByUnit(exercises)['kg'] ?? 0,
-      'lb': (session['volumeLb'] as num?)?.toDouble() ?? _volumeByUnit(exercises)['lb'] ?? 0,
+      'kg':
+          (session['volumeKg'] as num?)?.toDouble() ??
+          _volumeByUnit(exercises)['kg'] ??
+          0,
+      'lb':
+          (session['volumeLb'] as num?)?.toDouble() ??
+          _volumeByUnit(exercises)['lb'] ??
+          0,
     };
     final colorScheme = Theme.of(context).colorScheme;
     final cardShape = RoundedRectangleBorder(
@@ -114,9 +127,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colorScheme.surfaceContainer,
-      appBar: AppBar(
-        title: const Text('Workout Summary'),
-      ),
+      appBar: AppBar(title: const Text('Workout Summary')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -125,15 +136,11 @@ class WorkoutSummaryScreen extends StatelessWidget {
             children: [
               Text(
                 planName,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
-              Text(
-                status == 'expired' ? 'Status: Auto-saved (expired)' : 'Status: Completed',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+              Text(statusLabel, style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: 4),
               Text(
                 'Started: ${_formatDateTime(startedAt)}',
@@ -189,9 +196,8 @@ class WorkoutSummaryScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 'Completed Exercises',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Expanded(
@@ -204,45 +210,58 @@ class WorkoutSummaryScreen extends StatelessWidget {
                             primary: false,
                             itemCount: exercises.length,
                             itemBuilder: (context, index) {
-                          final ex = Map<String, dynamic>.from(exercises[index] as Map);
-                          final sets = (ex['sets'] as List? ?? []);
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            elevation: 2,
-                            shadowColor: Colors.black26,
-                            surfaceTintColor: Colors.transparent,
-                            color: colorScheme.surfaceContainerLowest,
-                            shape: cardShape,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    ex['name']?.toString() ?? 'Exercise',
-                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                              final ex = Map<String, dynamic>.from(
+                                exercises[index] as Map,
+                              );
+                              final sets = (ex['sets'] as List? ?? []);
+                              return Card(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                elevation: 2,
+                                shadowColor: Colors.black26,
+                                surfaceTintColor: Colors.transparent,
+                                color: colorScheme.surfaceContainerLowest,
+                                shape: cardShape,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        ex['name']?.toString() ?? 'Exercise',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      for (int i = 0; i < sets.length; i++)
+                                        Builder(
+                                          builder: (context) {
+                                            final set =
+                                                Map<String, dynamic>.from(
+                                                  sets[i] as Map,
+                                                );
+                                            final weight =
+                                                (set['weight'] as num?) ?? 0;
+                                            final reps =
+                                                (set['reps'] as num?) ?? 0;
+                                            final unit = (set['unit'] ?? 'kg')
+                                                .toString();
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 2,
+                                              ),
+                                              child: Text(
+                                                'Set ${i + 1}: ${_formatWeight(weight, unit)} $unit x $reps reps',
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 6),
-                                  for (int i = 0; i < sets.length; i++)
-                                    Builder(
-                                      builder: (context) {
-                                        final set = Map<String, dynamic>.from(sets[i] as Map);
-                                        final weight = (set['weight'] as num?) ?? 0;
-                                        final reps = (set['reps'] as num?) ?? 0;
-                                        final unit = (set['unit'] ?? 'kg').toString();
-                                        return Padding(
-                                          padding: const EdgeInsets.only(bottom: 2),
-                                          child: Text(
-                                            'Set ${i + 1}: ${_formatWeight(weight, unit)} $unit x $reps reps',
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
+                                ),
+                              );
+                            },
                           );
                         },
                       ),
@@ -286,9 +305,8 @@ class _SummaryStat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
@@ -303,4 +321,3 @@ class _SummaryStat extends StatelessWidget {
     );
   }
 }
-

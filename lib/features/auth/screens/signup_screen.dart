@@ -243,7 +243,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Text(
                       'Log In',
                       style: TextStyle(
-                        color: AppColors.secondary,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFFA5A0FF)
+                            : const Color(0xFF6357E8),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

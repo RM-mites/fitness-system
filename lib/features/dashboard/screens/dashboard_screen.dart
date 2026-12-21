@@ -112,7 +112,7 @@ class DashboardScreen extends StatelessWidget {
                 Icon(Icons.fitness_center, color: palette.text, size: 30),
                 const SizedBox(width: 8),
                 Text(
-                  'DRECK',
+                  'CADENCE',
                   style: TextStyle(
                     color: palette.text,
                     fontWeight: FontWeight.w800,

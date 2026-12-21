@@ -1,12 +1,18 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
+import '../data/workout_repository.dart';
 import '../widgets/app_scrollbar.dart';
 import 'workout_summary_screen.dart';
 
 class WorkoutHistoryScreen extends StatefulWidget {
   final List<Map<String, dynamic>> history;
+  final WorkoutRepository repository;
 
-  const WorkoutHistoryScreen({super.key, required this.history});
+  const WorkoutHistoryScreen({
+    super.key,
+    required this.history,
+    required this.repository,
+  });
 
   @override
   State<WorkoutHistoryScreen> createState() => _WorkoutHistoryScreenState();
@@ -69,7 +75,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Delete Session'),
-          content: const Text('Delete this workout session? This cannot be undone.'),
+          content: const Text(
+            'Delete this workout session? This cannot be undone.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -85,9 +93,22 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     );
 
     if (shouldDelete == true && mounted) {
-      setState(() {
-        widget.history.removeAt(index);
-      });
+      try {
+        await widget.repository.deleteSession(
+          widget.history[index]['id'] as String,
+        );
+        if (mounted) {
+          setState(() {
+            widget.history.removeAt(index);
+          });
+        }
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not delete workout session: $error')),
+          );
+        }
+      }
     }
   }
 
@@ -97,7 +118,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Clear All Sessions'),
-          content: const Text('Clear all workout history? This cannot be undone.'),
+          content: const Text(
+            'Clear all workout history? This cannot be undone.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -113,9 +136,16 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     );
 
     if (shouldClear == true && mounted) {
-      setState(() {
-        widget.history.clear();
-      });
+      try {
+        await widget.repository.clearHistory();
+        if (mounted) setState(widget.history.clear);
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not clear workout history: $error')),
+          );
+        }
+      }
     }
   }
 
@@ -154,11 +184,18 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                       final date = session['date'] is DateTime
                           ? session['date'] as DateTime
                           : DateTime.now();
-                      final planName = (session['planName'] ?? 'Workout').toString();
-                      final durationSeconds = (session['durationSeconds'] as int?) ?? 0;
+                      final planName = (session['planName'] ?? 'Workout')
+                          .toString();
+                      final durationSeconds =
+                          (session['durationSeconds'] as int?) ?? 0;
                       final exercises = (session['exercises'] as List? ?? []);
-                      final status = (session['status'] ?? 'completed').toString();
-                      final statusLabel = status == 'expired' ? ' • Auto-saved' : '';
+                      final status = (session['status'] ?? 'completed')
+                          .toString();
+                      final statusLabel = switch (status) {
+                        'expired' => ' • Auto-saved',
+                        'in_progress' => ' • In progress',
+                        _ => '',
+                      };
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
                         elevation: 2,
@@ -195,7 +232,8 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => WorkoutSummaryScreen(session: session),
+                                builder: (context) =>
+                                    WorkoutSummaryScreen(session: session),
                               ),
                             );
                           },
