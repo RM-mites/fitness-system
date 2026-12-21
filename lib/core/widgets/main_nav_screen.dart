@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../features/exercises/screens/exercise_library_screen.dart';
 
 import '../../features/ai_nutrition/screens/ai_nutrition_hub.dart';
 
@@ -17,7 +18,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
     _PlaceholderTab(title: 'Dashboard (Dreck)'),
     AiNutritionHub(),
     _PlaceholderTab(title: 'Workout Hub (Renz)'),
-    _PlaceholderTab(title: 'Exercise Library (Thea)'),
+    ExerciseLibraryScreen(),
   ];
 
   @override
